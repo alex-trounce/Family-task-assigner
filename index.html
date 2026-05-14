@@ -4,7 +4,407 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Trounce Household</title>
-  <link rel="stylesheet" href="style.css">
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --primary: #4f6ef7;
+      --primary-light: #eef0fe;
+      --danger: #e53e3e;
+      --overdue: #e53e3e;
+      --text: #1a202c;
+      --text-muted: #718096;
+      --border: #e2e8f0;
+      --bg: #f7f8fc;
+      --white: #fff;
+      --radius: 8px;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .hidden { display: none !important; }
+
+    /* ── Picker ── */
+
+    #picker-screen {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 1rem;
+    }
+
+    .picker-card {
+      background: var(--white);
+      border-radius: 16px;
+      padding: 2.5rem 2rem;
+      text-align: center;
+      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
+      width: 100%;
+      max-width: 360px;
+    }
+
+    .picker-card h1 {
+      font-size: 1.75rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .name-buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .name-btn {
+      background: var(--primary-light);
+      color: var(--primary);
+      border: 2px solid transparent;
+      border-radius: var(--radius);
+      padding: 0.85rem 1rem;
+      font-size: 1.1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .name-btn:hover {
+      background: var(--primary);
+      color: var(--white);
+    }
+
+    /* ── App shell ── */
+
+    #app-screen {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    header {
+      background: var(--white);
+      border-bottom: 1px solid var(--border);
+      padding: 0.875rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .header-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    #current-user-name {
+      font-weight: 600;
+      color: var(--primary);
+    }
+
+    /* ── Layout ── */
+
+    .app-layout {
+      display: flex;
+      flex: 1;
+    }
+
+    .sidebar {
+      width: 190px;
+      background: var(--white);
+      border-right: 1px solid var(--border);
+      padding: 1.25rem 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+      flex-shrink: 0;
+    }
+
+    .filter-btn {
+      background: none;
+      border: none;
+      border-radius: var(--radius);
+      padding: 0.65rem 0.875rem;
+      text-align: left;
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      color: var(--text-muted);
+      transition: background 0.1s, color 0.1s;
+    }
+
+    .filter-btn:hover {
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .filter-btn.active {
+      background: var(--primary-light);
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    main {
+      flex: 1;
+      padding: 1.5rem;
+      max-width: 700px;
+    }
+
+    .main-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.25rem;
+    }
+
+    .main-header h2 {
+      font-size: 1.2rem;
+    }
+
+    #new-task-btn {
+      background: var(--primary);
+      color: var(--white);
+      border: none;
+      border-radius: var(--radius);
+      padding: 0.55rem 1rem;
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+
+    #new-task-btn:hover { opacity: 0.88; }
+
+    /* ── Task list ── */
+
+    #task-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .empty-state {
+      color: var(--text-muted);
+      text-align: center;
+      padding: 3rem 0;
+      font-size: 0.95rem;
+    }
+
+    .task-item {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.875rem 1rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      transition: opacity 0.2s;
+    }
+
+    .task-item.completed { opacity: 0.5; }
+    .task-item.overdue   { border-left: 3px solid var(--overdue); }
+
+    .task-check {
+      padding-top: 2px;
+      flex-shrink: 0;
+    }
+
+    .task-check input[type="checkbox"] {
+      width: 1.1rem;
+      height: 1.1rem;
+      cursor: pointer;
+      accent-color: var(--primary);
+    }
+
+    .task-check input[type="checkbox"]:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+    }
+
+    .task-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .task-title {
+      font-weight: 600;
+      font-size: 0.95rem;
+      margin-bottom: 0.2rem;
+    }
+
+    .task-item.completed .task-title { text-decoration: line-through; }
+
+    .task-desc {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 0.4rem;
+      white-space: pre-wrap;
+    }
+
+    .task-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.78rem;
+    }
+
+    .assignee {
+      background: var(--primary-light);
+      color: var(--primary);
+      padding: 0.15rem 0.45rem;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+
+    .due-date { color: var(--text-muted); }
+
+    .due-date.overdue-label {
+      color: var(--overdue);
+      font-weight: 600;
+    }
+
+    .created-by { color: var(--text-muted); }
+
+    .delete-btn {
+      background: none;
+      border: none;
+      color: var(--border);
+      font-size: 1.25rem;
+      line-height: 1;
+      cursor: pointer;
+      padding: 0 0.1rem;
+      flex-shrink: 0;
+      transition: color 0.15s;
+    }
+
+    .delete-btn:hover { color: var(--danger); }
+
+    /* ── Modal ── */
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 100;
+    }
+
+    .modal-content {
+      background: var(--white);
+      border-radius: 12px;
+      padding: 2rem;
+      width: 100%;
+      max-width: 480px;
+    }
+
+    .modal-content h2 {
+      font-size: 1.2rem;
+      margin-bottom: 1.5rem;
+    }
+
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    label {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    input[type="text"],
+    input[type="date"],
+    textarea,
+    select {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.6rem 0.75rem;
+      font-size: 0.95rem;
+      font-family: inherit;
+      color: var(--text);
+      width: 100%;
+      outline: none;
+      transition: border-color 0.15s;
+      text-transform: none;
+      letter-spacing: normal;
+      font-weight: 400;
+    }
+
+    input:focus, textarea:focus, select:focus { border-color: var(--primary); }
+
+    textarea { resize: vertical; }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.75rem;
+      margin-top: 0.25rem;
+    }
+
+    #cancel-btn {
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.55rem 1rem;
+      font-size: 0.875rem;
+      cursor: pointer;
+      color: var(--text-muted);
+      transition: border-color 0.15s, color 0.15s;
+    }
+
+    #cancel-btn:hover {
+      border-color: var(--text-muted);
+      color: var(--text);
+    }
+
+    #submit-btn {
+      background: var(--primary);
+      color: var(--white);
+      border: none;
+      border-radius: var(--radius);
+      padding: 0.55rem 1.25rem;
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+
+    #submit-btn:hover    { opacity: 0.88; }
+    #submit-btn:disabled { opacity: 0.5; cursor: default; }
+
+    /* ── Responsive ── */
+
+    @media (max-width: 600px) {
+      .sidebar { display: none; }
+      main     { padding: 1rem; }
+    }
+  </style>
 </head>
 <body>
 
@@ -80,6 +480,236 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="app.js"></script>
+  <script>
+    const SUPABASE_URL = 'https://vuytmtdofkexkqiagtng.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_8mzgJoODaKom4s9pJJEJ2Q_vlY4D47E';
+    const USER_STORAGE_KEY = 'family_tasks_user';
+
+    // Mama, Daddy, Sasha can assign tasks; James and William can only view + complete their own
+    const ASSIGNERS = new Set(['Mama', 'Daddy', 'Sasha']);
+
+    const FILTER_TITLES = {
+      'my-tasks':       'My Tasks',
+      'all-tasks':      'All Tasks',
+      'assigned-by-me': 'Assigned By Me',
+    };
+
+    let currentUser = null;
+    let currentFilter = 'my-tasks';
+    let db = null;
+    let realtimeChannel = null;
+
+    function isAssigner() { return ASSIGNERS.has(currentUser); }
+
+    // ── Init ──────────────────────────────────────────────────────────────────
+
+    function init() {
+      currentUser = localStorage.getItem(USER_STORAGE_KEY);
+      if (currentUser) {
+        startApp();
+      } else {
+        show('picker-screen');
+      }
+    }
+
+    function startApp() {
+      db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+      document.getElementById('current-user-name').textContent = currentUser;
+      show('app-screen');
+      applyRoleUI();
+      subscribeToTasks();
+      loadTasks();
+    }
+
+    // ── Role UI ───────────────────────────────────────────────────────────────
+
+    function applyRoleUI() {
+      const assigner = isAssigner();
+      document.getElementById('new-task-btn').classList.toggle('hidden', !assigner);
+      document.querySelector('[data-filter="assigned-by-me"]').classList.toggle('hidden', !assigner);
+      if (!assigner && currentFilter === 'assigned-by-me') setFilter('my-tasks');
+    }
+
+    function setFilter(filter) {
+      currentFilter = filter;
+      document.querySelectorAll('.filter-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.filter === filter);
+      });
+      document.getElementById('filter-title').textContent = FILTER_TITLES[filter];
+    }
+
+    // ── DB helpers ────────────────────────────────────────────────────────────
+
+    async function fetchTasks() {
+      const { data, error } = await db
+        .from('tasks')
+        .select('*')
+        .order('created_at', { ascending: false });
+      if (error) { console.error('fetchTasks:', error); return []; }
+      return data;
+    }
+
+    async function createTask(fields) {
+      const { error } = await db.from('tasks').insert({
+        ...fields,
+        created_by: currentUser,
+        completed: false,
+      });
+      if (error) console.error('createTask:', error);
+    }
+
+    async function setCompleted(id, completed) {
+      const { error } = await db.from('tasks').update({ completed }).eq('id', id);
+      if (error) console.error('setCompleted:', error);
+    }
+
+    async function deleteTask(id) {
+      const { error } = await db.from('tasks').delete().eq('id', id);
+      if (error) console.error('deleteTask:', error);
+    }
+
+    // ── Real-time ─────────────────────────────────────────────────────────────
+
+    function subscribeToTasks() {
+      realtimeChannel = db
+        .channel('tasks')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'tasks' }, loadTasks)
+        .subscribe();
+    }
+
+    window.addEventListener('beforeunload', () => {
+      if (realtimeChannel) db.removeChannel(realtimeChannel);
+    });
+
+    // ── UI rendering ──────────────────────────────────────────────────────────
+
+    async function loadTasks() {
+      const all = await fetchTasks();
+      renderTasks(all);
+    }
+
+    function filterTasks(tasks) {
+      if (currentFilter === 'my-tasks')       return tasks.filter(t => t.assigned_to === currentUser);
+      if (currentFilter === 'assigned-by-me') return tasks.filter(t => t.created_by === currentUser);
+      return tasks;
+    }
+
+    function renderTasks(all) {
+      const tasks = filterTasks(all);
+      const list = document.getElementById('task-list');
+
+      if (!tasks.length) {
+        list.innerHTML = '<p class="empty-state">No tasks here.</p>';
+        return;
+      }
+
+      list.innerHTML = tasks.map(taskHTML).join('');
+
+      list.querySelectorAll('.complete-checkbox:not([disabled])').forEach(cb => {
+        cb.addEventListener('change', e => setCompleted(e.target.dataset.id, e.target.checked));
+      });
+
+      list.querySelectorAll('.delete-btn').forEach(btn => {
+        btn.addEventListener('click', e => deleteTask(e.target.dataset.id));
+      });
+    }
+
+    function taskHTML(task) {
+      const today = new Date(); today.setHours(0, 0, 0, 0);
+      const due = task.due_date ? new Date(task.due_date + 'T00:00:00') : null;
+      const overdue = due && !task.completed && due < today;
+      const dueFmt = due ? due.toLocaleDateString('en-US', { weekday: 'long' }) : '';
+      const canToggle = isAssigner() || task.assigned_to === currentUser;
+
+      return `
+        <div class="task-item${task.completed ? ' completed' : ''}${overdue ? ' overdue' : ''}">
+          <label class="task-check">
+            <input type="checkbox" class="complete-checkbox"
+              data-id="${task.id}"
+              ${task.completed ? 'checked' : ''}
+              ${canToggle ? '' : 'disabled'}>
+          </label>
+          <div class="task-body">
+            <div class="task-title">${esc(task.title)}</div>
+            ${task.description ? `<div class="task-desc">${esc(task.description)}</div>` : ''}
+            <div class="task-meta">
+              <span class="assignee">${esc(task.assigned_to)}</span>
+              ${dueFmt ? `<span class="due-date${overdue ? ' overdue-label' : ''}">${dueFmt}</span>` : ''}
+              <span class="created-by">by ${esc(task.created_by)}</span>
+            </div>
+          </div>
+          ${isAssigner() ? `<button class="delete-btn" data-id="${task.id}" title="Delete">×</button>` : ''}
+        </div>`;
+    }
+
+    function esc(str) {
+      const d = document.createElement('div');
+      d.appendChild(document.createTextNode(str ?? ''));
+      return d.innerHTML;
+    }
+
+    // ── Event handlers ────────────────────────────────────────────────────────
+
+    document.querySelectorAll('.name-btn').forEach(btn => {
+      btn.addEventListener('click', e => {
+        currentUser = e.target.dataset.name;
+        localStorage.setItem(USER_STORAGE_KEY, currentUser);
+        startApp();
+      });
+    });
+
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', e => {
+        setFilter(e.target.dataset.filter);
+        loadTasks();
+      });
+    });
+
+    document.getElementById('new-task-btn').addEventListener('click', openModal);
+
+    document.getElementById('cancel-btn').addEventListener('click', closeModal);
+    document.getElementById('task-modal').addEventListener('click', e => {
+      if (e.target === document.getElementById('task-modal')) closeModal();
+    });
+
+    document.getElementById('task-form').addEventListener('submit', async e => {
+      e.preventDefault();
+      if (!isAssigner()) return;
+      const btn = document.getElementById('submit-btn');
+      btn.disabled = true;
+
+      await createTask({
+        title:       document.getElementById('task-title').value.trim(),
+        description: document.getElementById('task-description').value.trim() || null,
+        assigned_to: document.getElementById('task-assignee').value,
+        due_date:    document.getElementById('task-due-date').value || null,
+      });
+
+      btn.disabled = false;
+      closeModal();
+    });
+
+    // ── Helpers ───────────────────────────────────────────────────────────────
+
+    function show(screenId) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.add('hidden'));
+      document.getElementById(screenId).classList.remove('hidden');
+    }
+
+    function openModal() {
+      document.getElementById('task-assignee').value = currentUser;
+      document.getElementById('task-modal').classList.remove('hidden');
+      document.getElementById('task-title').focus();
+    }
+
+    function closeModal() {
+      document.getElementById('task-modal').classList.add('hidden');
+      document.getElementById('task-form').reset();
+    }
+
+    // ── Start ─────────────────────────────────────────────────────────────────
+
+    init();
+  </script>
 </body>
 </html>
