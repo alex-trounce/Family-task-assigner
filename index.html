@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trounce Household</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Who are you? screen -->
+  <div id="picker-screen" class="screen hidden">
+    <div class="picker-card">
+      <h1>Who are you?</h1>
+      <div class="name-buttons">
+        <button class="name-btn" data-name="Mama">Mama</button>
+        <button class="name-btn" data-name="Daddy">Daddy</button>
+        <button class="name-btn" data-name="Sasha">Sasha</button>
+        <button class="name-btn" data-name="James">James</button>
+        <button class="name-btn" data-name="William">William</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main app screen -->
+  <div id="app-screen" class="screen hidden">
+    <header>
+      <span class="header-title">Trounce Household</span>
+      <div class="user-info">
+        <span id="current-user-name"></span>
+      </div>
+    </header>
+
+    <div class="app-layout">
+      <nav class="sidebar">
+        <button class="filter-btn active" data-filter="my-tasks">My Tasks</button>
+        <button class="filter-btn" data-filter="all-tasks">All Tasks</button>
+        <button class="filter-btn" data-filter="assigned-by-me">Assigned By Me</button>
+      </nav>
+
+      <main>
+        <div class="main-header">
+          <h2 id="filter-title">My Tasks</h2>
+          <button id="new-task-btn">+ New Task</button>
+        </div>
+        <div id="task-list"></div>
+      </main>
+    </div>
+  </div>
+
+  <!-- New task modal -->
+  <div id="task-modal" class="modal hidden">
+    <div class="modal-content">
+      <h2>New Task</h2>
+      <form id="task-form">
+        <label>Title
+          <input type="text" id="task-title" required autocomplete="off">
+        </label>
+        <label>Description
+          <textarea id="task-description" rows="3"></textarea>
+        </label>
+        <label>Assign to
+          <select id="task-assignee">
+            <option value="Mama">Mama</option>
+            <option value="Daddy">Daddy</option>
+            <option value="Sasha">Sasha</option>
+            <option value="James">James</option>
+            <option value="William">William</option>
+          </select>
+        </label>
+        <label>Due date
+          <input type="date" id="task-due-date">
+        </label>
+        <div class="modal-actions">
+          <button type="button" id="cancel-btn">Cancel</button>
+          <button type="submit" id="submit-btn">Create Task</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="app.js"></script>
+</body>
+</html>
