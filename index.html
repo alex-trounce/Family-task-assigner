@@ -441,7 +441,7 @@
       <main>
         <div class="main-header">
           <h2 id="filter-title">My Tasks</h2>
-          <button id="new-task-btn">+ New Task</button>
+          <button id="new-task-btn" class="hidden">+ New Task</button>
         </div>
         <div id="task-list"></div>
       </main>
@@ -545,7 +545,7 @@
         .from('tasks')
         .select('*')
         .order('created_at', { ascending: false });
-      if (error) { console.error('fetchTasks:', error); return []; }
+      if (error) { console.error('fetchTasks failed:', error.message, error); return []; }
       return data;
     }
 
@@ -555,7 +555,12 @@
         created_by: currentUser,
         completed: false,
       });
-      if (error) console.error('createTask:', error);
+      if (error) {
+        console.error('createTask failed:', error.message, error);
+        alert('Could not save task: ' + error.message);
+        return false;
+      }
+      return true;
     }
 
     async function setCompleted(id, completed) {
@@ -678,7 +683,7 @@
       const btn = document.getElementById('submit-btn');
       btn.disabled = true;
 
-      await createTask({
+      const ok = await createTask({
         title:       document.getElementById('task-title').value.trim(),
         description: document.getElementById('task-description').value.trim() || null,
         assigned_to: document.getElementById('task-assignee').value,
@@ -686,7 +691,10 @@
       });
 
       btn.disabled = false;
-      closeModal();
+      if (ok) {
+        closeModal();
+        loadTasks();
+      }
     });
 
     // ── Helpers ───────────────────────────────────────────────────────────────
