@@ -401,8 +401,22 @@
     /* ── Responsive ── */
 
     @media (max-width: 600px) {
-      .sidebar { display: none; }
-      main     { padding: 1rem; }
+      .app-layout    { flex-direction: column; }
+
+      .sidebar {
+        width: 100%;
+        flex-direction: row;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+        padding: 0.4rem 0.75rem;
+        overflow-x: auto;
+        gap: 0.25rem;
+        flex-shrink: 0;
+      }
+
+      .filter-btn { white-space: nowrap; }
+
+      main { padding: 1rem; }
     }
   </style>
 </head>
